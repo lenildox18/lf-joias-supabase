@@ -81,7 +81,48 @@ tentar a operação na tabela. Os dois trabalham juntos:
 - `authenticated` (usuário logado): pode operar em todas as tabelas — mas o que
   cada um efetivamente vê/edita continua sendo filtrado pelas políticas de RLS.
 
-## Como isso foi testado
+## Revisão: políticas por comando (`sql/03_rls_por_comando.sql`)
+
+A versão acima, com uma política `FOR ALL` por tabela, tinha um problema: como
+`FOR ALL` cobre também UPDATE e DELETE, o dono de um pedido podia mudar o status
+para "Pago", alterar o valor ou apagar o pedido. O script 03 substitui as políticas:
+
+| Tabela | Política | Comando | Quem |
+|---|---|---|---|
+| Cliente | `cliente_select`, `cliente_insert`, `cliente_update` | SELECT, INSERT, UPDATE | dono ou admin |
+| Cliente | `cliente_delete` | DELETE | só admin |
+| PedidoVenda | `pedidovenda_select` | SELECT | dono ou admin |
+| PedidoVenda | `pedidovenda_admin` | ALL | só admin |
+| ItensPedido | `itenspedido_select` | SELECT | dono do pedido ou admin |
+| ItensPedido | `itenspedido_admin` | ALL | só admin |
+| OrdemServico | `ordemservico_select` | SELECT | dono ou admin |
+| OrdemServico | `ordemservico_solicitar` | INSERT | dono, só com status `Aguardando Aprovacao` e sem valor/datas |
+| OrdemServico | `ordemservico_admin` | ALL | só admin |
+| Produto, CatalogoServico | `*_leitura` | SELECT | qualquer usuário logado |
+| Produto, CatalogoServico | `*_admin` | ALL | só admin |
+
+Outras mudanças:
+
+- O cliente compra pela função `registrar_venda` (`sql/04_transacoes_e_versao.sql`),
+  que calcula o total pelo preço do banco e baixa o estoque na mesma transação.
+- O visitante (`anon`) perdeu todo acesso. O minimundo diz que o catálogo é para
+  "qualquer usuário autenticado", e no Supabase as tabelas novas recebem GRANT para
+  `anon` por padrão; o script 03 revoga esse acesso.
+- Todas as políticas têm `TO authenticated` e chamam `(SELECT is_admin())`, para o
+  PostgreSQL avaliar a função uma vez por consulta, não uma vez por linha.
+- Nova função `is_owner_os(id)`, usada também pelas políticas do Storage.
+- Índices em `PedidoVenda.idCliente`, `ItensPedido.idPedido` e `OrdemServico.idCliente`,
+  colunas consultadas pelas políticas.
+
+## Testes automáticos (`tests/testes_rls.sql`)
+
+`SELECT * FROM testes.rodar();` cria usuários e dados de teste, entra como cada
+usuário (role `authenticated` com token simulado, como a API do Supabase faz),
+confere 46 situações e desfaz tudo no fim. Rodado contra as políticas antigas
+(só o script 02), o mesmo teste acusa 8 falhas, entre elas o cliente alterar o
+status e apagar o próprio pedido; com o script 03, passa 46 de 46.
+
+## Como isso foi testado (primeira versão)
 
 Usando a ferramenta de **User Impersonation** do Supabase (Table Editor), foi possível
 simular o acesso de diferentes usuários sem precisar construir uma aplicação:

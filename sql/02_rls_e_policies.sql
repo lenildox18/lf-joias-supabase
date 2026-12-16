@@ -1,6 +1,6 @@
 -- ============================================================
 -- LF JOIAS - RLS SIMPLIFICADO (versão enxuta)
--- Rodar DEPOIS de lf_joias_supabase.sql
+-- Rodar DEPOIS de 01_schema_e_dados.sql
 -- ============================================================
 -- REGRA GERAL (fácil de explicar):
 -- - Cada tabela tem UMA política "dono ou admin" que cobre
