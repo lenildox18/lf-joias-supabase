@@ -1,0 +1,33 @@
+Execução da API (api/) com mvn spring-boot:run
+Data: 2026-12-16 (por volta de 12:58 UTC)
+Ambiente: Redis 7 local na porta 6380 e uma imitação da API REST do Supabase
+(servidor Python local que responde /rest/v1/produto e /rest/v1/rpc/*).
+Token: JWT HS256 de teste assinado com SUPABASE_JWT_SECRET.
+
+1) sem token:
+401
+2) token falso:
+401
+3) GET /produtos/1:
+HTTP/1.1 200
+X-Cache: MISS
+{"idproduto":1,"nome":"Corrente Veneziana 60cm","precovenda":120.0,"estoque":15,"versao":1}
+4) GET /produtos/1:
+HTTP/1.1 200
+X-Cache: HIT
+{"idproduto":1,"nome":"Corrente Veneziana 60cm","precovenda":120.0,"estoque":15,"versao":1}
+5) PUT versao 1:
+HTTP/1.1 200
+X-Cache: INVALIDADO
+6) GET apos escrita:
+HTTP/1.1 200
+X-Cache: MISS
+--- chamadas que chegaram ao 'Supabase':
+GET /rest/v1/produto?select=*&idproduto=eq.1
+PATCH /rest/v1/produto?idproduto=eq.1&versao=eq.1
+GET /rest/v1/produto?select=*&idproduto=eq.1
+--- Redis:
+lfjoias:produto:1
+7) Redis desligado:
+HTTP/1.1 200
+X-Cache: MISS

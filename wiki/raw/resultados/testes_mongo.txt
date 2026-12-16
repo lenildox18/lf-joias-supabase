@@ -1,0 +1,19 @@
+Execução de mongo/04_testes.js com mongosh em MongoDB 7.0.14 (mongodb-memory-server)
+Data: 2026-12-16T13:57:01Z
+
+Coleções criadas: clientes, ordens_servico, pedidos, produtos, servicos
+Dados inseridos: clientes=3, produtos=4, servicos=5, pedidos=1, ordens_servico=3
+ 1. [OK] CPF duplicado é recusado (índice único) — erro 11000
+ 2. [OK] Pedido traz os itens numa leitura só — itens no pedido 1 = 2
+ 3. [OK] Consulta por cliente não mistura clientes — pedidos do Hugo = 1
+ 4. [OK] Consulta sem cliente é recusada pela aplicação — clienteId obrigatório
+ 5. [OK] Venda baixa o estoque e calcula o total — total = 920.00
+ 6. [OK] Venda sem estoque é recusada e compensada — Produto 2 inexistente ou sem estoque suficiente
+ 7. [OK] Venda recusada não cria pedido — pedidos da Anne = 0
+ 8. [OK] Mudar o preço não altera vendas passadas (cópia no pedido) — preço no pedido 1 = 120.00
+ 9. [OK] Atualizar OS com a versão certa — nova versão = 2
+10. [OK] Versão antiga gera conflito — Conflito: a OS 1 foi alterada por outra pessoa
+11. [OK] Validação recusa natureza inválida — erro 121
+12. [OK] Validação recusa estoque negativo — erro 121
+13. [OK] Agregação: vendido por metal — Ouro 18k: 1 peça(s); Prata 925: 4 peça(s)
+TOTAL: 13 de 13 OK
