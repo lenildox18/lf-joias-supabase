@@ -1,0 +1,55 @@
+Execução de tests/testes_rls.sql em PostgreSQL 16 local com tests/local/supabase_stub.sql
+Scripts aplicados: 01 a 05 (versão atual)
+Data: 2026-12-16T13:56:53Z
+
+ n  |                       teste                       |  resultado  |                      detalhe                      
+----+---------------------------------------------------+-------------+---------------------------------------------------
+  1 | Visitante não lê o catálogo                       | OK          | acesso negado
+  2 | Visitante não lê pedidos                          | OK          | acesso negado
+  3 | Visitante não compra                              | OK          | acesso negado
+  4 | Cliente lê o catálogo de produtos                 | OK          | 2 de 2
+  5 | Cliente não cadastra produto                      | OK          | bloqueado pelo RLS
+  6 | Cliente não altera preço                          | OK          | 0 linha(s) alterada(s)
+  7 | Venda baixa o estoque (5 -> 3)                    | OK          | estoque = 3
+  8 | Venda calcula o total pelo preço do banco         | OK          | total = 200.00
+  9 | Venda grava os itens                              | OK          | 1 item
+ 10 | Venda sobe a versão do produto                    | OK          | versão = 2
+ 11 | Venda sem estoque é recusada                      | OK          | Produto 18 inexistente ou sem estoque suficiente.
+ 12 | Venda recusada não baixa nada (atomicidade)       | OK          | estoque do 1º item continua 3
+ 13 | Venda recusada não cria pedido                    | OK          | 1 pedido do cliente A
+ 14 | Cliente não compra em nome de outro               | OK          | pedido ficou para o cliente B
+ 15 | Cliente vê só os próprios pedidos                 | OK          | 1 visível(is), 0 de outros
+ 16 | Cliente não vê pedido de outro                    | OK          | 0 linha(s)
+ 17 | Cliente não vê itens de outro                     | OK          | 0 linha(s)
+ 18 | Cliente não altera status/valor do próprio pedido | OK          | 0 linha(s) alterada(s)
+ 19 | Cliente não apaga o próprio pedido                | OK          | 0 linha(s) apagada(s)
+ 20 | Cliente não cria pedido direto na tabela          | OK          | só pela função registrar_venda
+ 21 | Cliente vê só as próprias OS                      | OK          | 1 visível(is), 0 de outros
+ 22 | Cliente abre solicitação de serviço               | OK          | status Aguardando Aprovacao
+ 23 | Cliente não abre OS já como Pronto                | OK          | bloqueado pelo WITH CHECK
+ 24 | Cliente não abre OS em nome de outro              | OK          | bloqueado pelo WITH CHECK
+ 25 | Cliente não altera o andamento da própria OS      | OK          | 0 linha(s) alterada(s)
+ 26 | Cliente atualiza o próprio cadastro               | OK          | 1 linha(s)
+ 27 | Cliente não altera cadastro de outro              | OK          | 0 linha(s)
+ 28 | Cliente não passa o cadastro para outro login     | OK          | recusado
+ 29 | Cliente não lê a tabela Administrador             | OK          | 0 linha(s)
+ 30 | Cliente não se promove a admin                    | OK          | bloqueado
+ 31 | Cliente não usa atualizar_os                      | OK          | sem permissão
+ 32 | Admin atualiza OS com a versão certa              | OK          | versão 1 -> 2
+ 33 | Versão antiga gera conflito                       | OK          | conflito detectado
+ 34 | Conflito não apaga a mudança anterior             | OK          | status = Acabamento
+ 35 | Admin vê pedidos de todos                         | OK          | 2 de 2
+ 36 | Admin vê OS de todos                              | OK          | 2 de 2
+ 37 | Admin altera o catálogo                           | OK          | 1 linha(s)
+ 38 | Cancelar pedido devolve o estoque                 | OK          | estoque = 5, status = Cancelado
+ 39 | Cliente não cancela pedido                        | OK          | só admin
+ 40 | Admin registra foto da peça na OS                 | OK          | 24/teste-entrada.jpg
+ 41 | Caminho precisa estar na pasta da OS              | OK          | CHECK recusou
+ 42 | Dono da OS acessa a foto                          | OK          | 1 arquivo(s)
+ 43 | Dono da OS vê o registro da foto                  | OK          | 1 linha(s)
+ 44 | Cliente não envia foto de produto                 | OK          | bloqueado
+ 45 | Outro cliente não acessa a foto                   | OK          | 0 arquivo(s)
+ 46 | Outro cliente não vê o registro da foto           | OK          | 0 linha(s)
+    | TOTAL                                             | 46 de 46 OK | 
+(47 rows)
+

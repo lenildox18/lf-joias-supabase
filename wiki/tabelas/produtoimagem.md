@@ -1,15 +1,18 @@
 ---
-titulo: ProdutoImagem
-tipo: tabela
-fontes: [sql/05_storage_imagens.sql]
-processo: llm-wiki
+type: "Tabela PostgreSQL"
+title: "ProdutoImagem"
+description: "Caminho, no bucket produtos, de cada foto de produto."
+tags: ["postgresql", "tabela"]
+generated: { by: "claude/claude-opus-5-5", at: "2026-12-16T14:30:00Z" }
+sources:
+  - id: sql-storage
+    resource: "/raw/sql/05_storage_imagens.sql"
+    title: "Script 05: buckets, políticas e tabelas de imagem"
 ---
 
-# ProdutoImagem
+Caminho, no bucket produtos, de cada foto de produto.[^sql-storage]
 
-Caminho, no bucket produtos, de cada foto de produto. [^esquema]
-
-## Colunas
+# Schema
 
 | Coluna | Tipo | Obrigatória | Padrão |
 |---|---|---|---|
@@ -18,26 +21,22 @@ Caminho, no bucket produtos, de cada foto de produto. [^esquema]
 | `caminho` | text | sim |  |
 | `criadoem` | timestamp without time zone | não | `CURRENT_TIMESTAMP` |
 
-## Restrições
+# Restrições
 
 - `produtoimagem_caminho_key`: `UNIQUE (caminho)`
 - `produtoimagem_pkey`: `PRIMARY KEY (idimagem)`
 - `produtoimagem_idproduto_fkey`: `FOREIGN KEY (idproduto) REFERENCES produto(idproduto) ON DELETE CASCADE`
 - `ck_produtoimagem_pasta`: `CHECK ((id_da_pasta(caminho) = idproduto))`
 
-## Políticas de RLS
+# Políticas de RLS
 
 | Política | Comando | Para | USING | WITH CHECK |
 |---|---|---|---|---|
 | `produtoimagem_admin` | ALL | authenticated | `( SELECT is_admin() AS is_admin)` | `( SELECT is_admin() AS is_admin)` |
 | `produtoimagem_leitura` | SELECT | authenticated | `true` |  |
 
-Políticas da mesma tabela se somam (OR): basta uma liberar a linha. [^politicas]
+Políticas criadas em: [^sql-storage]
 
-## Veja também
+Relacionadas: [bucket produtos](../storage/produtos.md), [object storage](../conceitos/object-storage.md).
 
-- [Row Level Security](../conceitos/row-level-security.md)
-- [Object storage](../conceitos/object-storage.md)
-
-[^esquema]: `sql/05_storage_imagens.sql`
-[^politicas]: `sql/05_storage_imagens.sql`
+[^sql-storage]: Script 05: buckets, políticas e tabelas de imagem

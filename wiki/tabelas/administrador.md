@@ -1,32 +1,32 @@
 ---
-titulo: Administrador
-tipo: tabela
-fontes: [sql/02_rls_e_policies.sql]
-processo: llm-wiki
+type: "Tabela PostgreSQL"
+title: "Administrador"
+description: "UUIDs dos usuários da loja com acesso total; sem política de RLS."
+tags: ["postgresql", "tabela"]
+generated: { by: "claude/claude-opus-5-5", at: "2026-12-16T14:30:00Z" }
+sources:
+  - id: sql-rls-v1
+    resource: "/raw/sql/02_rls_e_policies.sql"
+    title: "Script 02: RLS, primeira versão (FOR ALL)"
 ---
 
-# Administrador
+UUIDs dos usuários da loja com acesso total; sem política de RLS.[^sql-rls-v1]
 
-UUIDs dos usuários da loja com acesso total. [^esquema]
-
-## Colunas
+# Schema
 
 | Coluna | Tipo | Obrigatória | Padrão |
 |---|---|---|---|
 | `idusuario` | uuid | sim |  |
 
-## Restrições
+# Restrições
 
 - `administrador_pkey`: `PRIMARY KEY (idusuario)`
 - `administrador_idusuario_fkey`: `FOREIGN KEY (idusuario) REFERENCES auth.users(id)`
 
-## Políticas de RLS
+# Políticas de RLS
 
-Nenhuma política. Com RLS ligado e sem política, nenhum usuário da API lê ou altera esta tabela; só quem acessa o banco direto (SQL Editor) consegue. [^politicas]
+Nenhuma política. Com RLS ligado e sem política, vale a negação padrão: nenhum usuário da API lê ou altera a tabela.[^sql-rls-v1]
 
-## Veja também
+Relacionadas: [is_admin](../funcoes/is_admin.md), [Row Level Security](../conceitos/row-level-security.md).
 
-- [Row Level Security](../conceitos/row-level-security.md)
-
-[^esquema]: `sql/02_rls_e_policies.sql`
-[^politicas]: `sql/02_rls_e_policies.sql`
+[^sql-rls-v1]: Script 02: RLS, primeira versão (FOR ALL)

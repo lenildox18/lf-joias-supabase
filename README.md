@@ -15,7 +15,7 @@ Autor: Lenildo Rodrigues Pessoa Filho.
 | 3 | Cache-aside com Redis | `api/` (Spring Boot) |
 | 4 | Object storage (Supabase Storage) | `sql/05_storage_imagens.sql` |
 | 5 | ACID, bloqueio otimista e CAP | `sql/04_transacoes_e_versao.sql` |
-| 6 | LLM Wiki | `wiki/` |
+| 6 | LLM Wiki (padrão Karpathy, formato OKF v0.3) | `wiki/` |
 
 Os testes automáticos dos laboratórios 1, 4 e 5 estão em `tests/testes_rls.sql`.
 
@@ -35,7 +35,7 @@ lf-joias-supabase/
 │   └── local/supabase_stub.sql     -- só para rodar os scripts fora do Supabase
 ├── mongo/                          -- lab 2: coleções, dados, operações e testes (mongosh)
 ├── api/                            -- lab 3: API Spring Boot com cache Redis
-├── wiki/                           -- lab 6: wiki mantida por LLM + verificador
+├── wiki/                           -- lab 6: LLM Wiki no formato OKF v0.3 (fontes em wiki/raw/)
 └── docs/
     ├── MINIMUNDO.md                -- descrição do domínio de negócio
     └── EXPLICACAO-POLITICAS.md     -- explicação detalhada do RLS
@@ -58,7 +58,7 @@ lf-joias-supabase/
    ```
 
 Os laboratórios 2 e 3 têm instruções próprias em `mongo/README.md` e `api/README.md`.
-A wiki é verificada com `python wiki/verificar_wiki.py`.
+A wiki é verificada com `python wiki/tools/lint.py` (validador oficial do OKF e checagens da LLM Wiki).
 
 ## Regra de negócio de segurança
 

@@ -1,53 +1,44 @@
 ---
-titulo: Row Level Security
-tipo: conceito
-fontes: [sql/02_rls_e_policies.sql, sql/03_rls_por_comando.sql, tests/testes_rls.sql]
-processo: llm-wiki
+type: "Conceito"
+title: "Row Level Security"
+description: "Filtro por linha aplicado pelo PostgreSQL a cada consulta, conforme o usuário."
+tags: ["rls", "postgresql", "seguranca"]
+generated: { by: "claude/claude-opus-5-5", at: "2026-12-16T14:30:00Z" }
+sources:
+  - id: pg-rls
+    resource: "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+    title: "PostgreSQL: Row Security Policies"
+  - id: pg-policy
+    resource: "https://www.postgresql.org/docs/current/sql-createpolicy.html"
+    title: "PostgreSQL: CREATE POLICY"
+  - id: supa-rls
+    resource: "https://supabase.com/docs/guides/database/postgres/row-level-security"
+    title: "Supabase: Row Level Security"
+  - id: sql-rls-v1
+    resource: "/raw/sql/02_rls_e_policies.sql"
+    title: "Script 02: RLS, primeira versão (FOR ALL)"
+  - id: sql-rls-v2
+    resource: "/raw/sql/03_rls_por_comando.sql"
+    title: "Script 03: políticas por comando"
 ---
 
-# Row Level Security (laboratório 1)
+Além dos privilégios de tabela, uma tabela pode ter políticas de segurança por linha que limitam, por usuário, quais linhas as consultas devolvem e quais linhas os comandos de alteração podem inserir, atualizar ou apagar.[^pg-rls]
 
-## O que é
+# Regras que importam
 
-Um filtro por linha aplicado pelo próprio PostgreSQL. Com RLS ligado, cada
-consulta só alcança as linhas que alguma política libera para o usuário,
-mesmo que a consulta não tenha `WHERE`.
+- Com RLS ligado e nenhuma política, vale uma negação padrão: nenhuma linha fica visível nem alterável.[^pg-rls]
+- Superusuários e roles com `BYPASSRLS` ignoram o RLS; o dono da tabela também, a menos que a tabela use `FORCE ROW LEVEL SECURITY`.[^pg-rls]
+- Políticas permissivas da mesma tabela se combinam com OR.[^pg-policy]
+- No Supabase, `auth.uid()` devolve o id do usuário da requisição, e a documentação recomenda chamar funções dentro de `(select ...)` nas políticas para melhorar o desempenho.[^supa-rls]
 
-- `USING` decide quais linhas **existentes** o comando alcança (SELECT, UPDATE, DELETE).
-- `WITH CHECK` decide se a linha **nova ou alterada** pode ser gravada (INSERT, UPDATE).
-- RLS ligado e nenhuma política = ninguém da API acessa a tabela.
+# No LF Joias
 
-## Como o banco sabe quem é o usuário
+A tabela [Administrador](../tabelas/administrador.md) tem RLS ligado e nenhuma política: nenhum usuário da API lê nem se insere nela.[^sql-rls-v1] As demais tabelas têm políticas por comando com `TO authenticated` e `(SELECT is_admin())`.[^sql-rls-v2]
 
-O Supabase entrega ao PostgreSQL o token de login, e `auth.uid()` devolve o
-UUID do usuário. `Cliente.user_id` liga o cadastro da loja a esse UUID e a
-tabela `Administrador` lista os UUIDs da equipe.[^v1]
+Veja também [USING e WITH CHECK](using-e-with-check.md), [GRANT e RLS](grant-e-rls.md) e o [laboratório 1](../laboratorios/lab-1-rls.md).
 
-## Como está no LF Joias
-
-A primeira versão usava uma política `FOR ALL` por tabela ("dono ou admin").[^v1]
-Isso deixava o cliente alterar e apagar os próprios pedidos e OS, inclusive o
-status e o valor. A revisão separou as políticas por comando:[^v2]
-
-| Tabela | Cliente | Administrador |
-|---|---|---|
-| [Cliente](../tabelas/cliente.md) | lê, cria e atualiza o próprio cadastro | tudo |
-| [PedidoVenda](../tabelas/pedidovenda.md) e [ItensPedido](../tabelas/itenspedido.md) | só lê os próprios; compra pela função `registrar_venda` | tudo |
-| [OrdemServico](../tabelas/ordemservico.md) | lê as próprias e abre solicitação com status `Aguardando Aprovacao` | tudo |
-| [Produto](../tabelas/produto.md) e [CatalogoServico](../tabelas/catalogoservico.md) | lê | tudo |
-| [Administrador](../tabelas/administrador.md) | nada | nada (só pelo SQL Editor) |
-
-O visitante sem login (role `anon`) perdeu todo acesso, como pede a regra 7
-do minimundo.[^v2] As funções são chamadas dentro de `(SELECT ...)` para o
-PostgreSQL avaliá-las uma vez por consulta, não uma vez por linha.[^v2]
-
-## Como é testado
-
-`tests/testes_rls.sql` cria usuários de teste, troca a role para
-`authenticated` com um token simulado, confere o que cada um vê e consegue
-alterar e, no fim, desfaz tudo.[^testes] Testar direto no SQL Editor não
-prova nada: lá a role é a dona das tabelas, e o dono ignora o RLS.
-
-[^v1]: `sql/02_rls_e_policies.sql`
-[^v2]: `sql/03_rls_por_comando.sql`
-[^testes]: `tests/testes_rls.sql`
+[^pg-rls]: PostgreSQL: Row Security Policies
+[^pg-policy]: PostgreSQL: CREATE POLICY
+[^supa-rls]: Supabase: Row Level Security
+[^sql-rls-v1]: Script 02: RLS, primeira versão (FOR ALL)
+[^sql-rls-v2]: Script 03: políticas por comando

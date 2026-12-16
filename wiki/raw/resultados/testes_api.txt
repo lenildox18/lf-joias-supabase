@@ -1,0 +1,15 @@
+Execução de mvn test na pasta api/ (Java 21, Spring Boot 3.4.1)
+Data: 2026-12-16T13:57:20Z
+
+-------------------------------------------------------------------------------
+Test set: br.edu.ifpb.lfjoias.cache.RedisCacheStoreTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.903 s -- in br.edu.ifpb.lfjoias.cache.RedisCacheStoreTest
+-------------------------------------------------------------------------------
+Test set: br.edu.ifpb.lfjoias.catalogo.CatalogoControllerTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.786 s -- in br.edu.ifpb.lfjoias.catalogo.CatalogoControllerTest
+-------------------------------------------------------------------------------
+Test set: br.edu.ifpb.lfjoias.catalogo.CatalogoServiceTest
+-------------------------------------------------------------------------------
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.352 s -- in br.edu.ifpb.lfjoias.catalogo.CatalogoServiceTest
