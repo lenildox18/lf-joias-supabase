@@ -122,6 +122,17 @@ confere 46 situações e desfaz tudo no fim. Rodado contra as políticas antigas
 (só o script 02), o mesmo teste acusa 8 falhas, entre elas o cliente alterar o
 status e apagar o próprio pedido; com o script 03, passa 46 de 46.
 
+## Avisos do Security Advisor do Supabase (esperados)
+
+- **"RLS Enabled No Policy" em `Administrador`**: proposital. Sem política, nenhum
+  usuário da API lê ou altera a tabela.
+- **"Signed-In Users Can Execute SECURITY DEFINER Function"**: proposital.
+  `registrar_venda` e `cancelar_pedido` precisam ser chamadas por usuários logados (a
+  segunda confere internamente se é admin). `is_admin`, `is_owner_cliente`,
+  `is_owner_pedido` e `is_owner_os` são usadas dentro das políticas, que rodam com a
+  role de quem consulta; elas só respondem verdadeiro ou falso sobre o próprio usuário.
+  A API do laboratório 3 usa `is_admin` para diferenciar "sem permissão" de "conflito".
+
 ## Como isso foi testado (primeira versão)
 
 Usando a ferramenta de **User Impersonation** do Supabase (Table Editor), foi possível

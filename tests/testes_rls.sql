@@ -26,7 +26,7 @@ CREATE TYPE testes.resultado AS (teste TEXT, ok BOOLEAN, detalhe TEXT);
 
 -- Troca o usuário da transação: NULL = visitante (anon)
 CREATE OR REPLACE FUNCTION testes.entrar(p_uid UUID)
-RETURNS VOID LANGUAGE plpgsql AS $$
+RETURNS VOID LANGUAGE plpgsql SET search_path = public AS $$
 BEGIN
     PERFORM set_config('role', CASE WHEN p_uid IS NULL THEN 'anon' ELSE 'authenticated' END, true);
     PERFORM set_config('request.jwt.claims',
@@ -36,7 +36,7 @@ END $$;
 
 -- Volta a ser o usuário que rodou o script (postgres)
 CREATE OR REPLACE FUNCTION testes.sair()
-RETURNS VOID LANGUAGE plpgsql AS $$
+RETURNS VOID LANGUAGE plpgsql SET search_path = public AS $$
 BEGIN
     PERFORM set_config('role', 'none', true);
     PERFORM set_config('request.jwt.claims', '', true);
@@ -46,7 +46,7 @@ GRANT EXECUTE ON FUNCTION testes.entrar(UUID), testes.sair() TO anon, authentica
 
 CREATE OR REPLACE FUNCTION testes.rodar()
 RETURNS TABLE (n INT, teste TEXT, resultado TEXT, detalhe TEXT)
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql SET search_path = public AS $$
 DECLARE
     r        testes.resultado[] := '{}';
     u_a      UUID := gen_random_uuid();   -- cliente A
